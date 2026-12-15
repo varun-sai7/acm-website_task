@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><title>Admin | ACM Student Chapter, Amritapuri</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('acm-theme')==='dark'?'dark':'light'}catch(e){}</script>
+<style>
+main{padding-bottom:110px}.glass{text-align:left}
+.blk{margin:30px 0 8px}.blk h3{font-size:1.3rem}
+.it{border:1px solid var(--ln);background:var(--gl2);border-radius:22px;margin:10px 0;padding:0 16px}
+.it>summary{padding:10px 0;align-items:center;gap:12px;cursor:pointer}.it>summary b{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.th{width:44px;height:44px;border-radius:14px;object-fit:cover;object-position:50% 22%;display:grid;place-items:center;background:linear-gradient(135deg,#0b1f4d,#2b4585);color:#f3d98a;flex:none;font-weight:700}
+.th svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ac{display:flex;gap:4px}.ac button,.ics button{border:1px solid var(--ln);background:var(--gl2);cursor:pointer;transition:background .2s,color .2s}
+.ac button{width:32px;height:32px;border-radius:50%}.ac button:hover,.ics button:hover{background:var(--ac);color:#fff}.ac .x:hover{background:#c0392b}
+.fl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;padding:6px 0 16px}.wide{grid-column:1/-1}
+.sub{border-top:1px solid var(--ln);padding:12px 0 16px}.sub h4{margin-bottom:4px}
+.add{margin-top:8px;border-style:dashed;cursor:pointer}
+.ics{display:flex;flex-wrap:wrap;gap:8px}.ics button{width:42px;height:42px;border-radius:14px;display:grid;place-items:center}.ics .on{outline:2px solid var(--ac);background:var(--ac);color:#fff}
+.ics svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pf{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.pv{width:96px;height:96px;border-radius:20px;background:var(--gl2);border:1px solid var(--ln);overflow:hidden;display:grid;place-items:center;font-size:.8rem;color:var(--mut)}.pv img{width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.dock,.toast{position:fixed;left:50%;transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:10px;border-radius:999px;background:var(--gl);backdrop-filter:blur(26px) saturate(1.9);-webkit-backdrop-filter:blur(26px) saturate(1.9);border:1px solid var(--ln);box-shadow:var(--sh)}
+.dock{bottom:calc(env(safe-area-inset-bottom,0px) + 16px);padding:8px 10px 8px 20px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 24px)}.dock .btn{padding:9px 18px;cursor:pointer}.dock b{font-size:.9rem}
+.toast{bottom:84px;padding:10px 12px 10px 20px;opacity:0;pointer-events:none;transition:opacity .3s}.toast.on{opacity:1;pointer-events:auto}.toast button{border:0;background:var(--ac);color:#fff;border-radius:99px;padding:6px 14px;cursor:pointer;font-weight:600}
+.steps{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}.steps span{padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:var(--hero-ink);font-size:.88rem;font-weight:600}
+</style>
+</head>
+<body class="g4" data-cursor="none">
+<main>
+<header class="wrap phero"><span class="ib"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span><h1>Admin studio</h1><p>Change anything on the site: text, photos, links, whole sections.</p><div class="steps"><span>1 · Edit</span><span>2 · Download update</span><span>3 · Extract into your site folder and upload</span></div></header>
+<section class="wrap sec"><div class="tabs" id="tb"></div><div id="ps"></div></section>
+</main>
+<div class="toast" id="ts"></div><div class="dock" id="dk"><b id="st"></b><button class="btn" data-a="undo">↶ Undo</button><button class="btn" data-a="reset">Discard</button><button class="btn p" data-a="zip">Download update</button></div>
+<script src="js/config.js"></script><script src="js/main.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(()=>{
+const $=(s,r=document)=>r.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),cl=o=>JSON.parse(JSON.stringify(o)),txt=(e,s)=>(e.querySelector(s)?.textContent||'').trim();
+const PG={home:'index.html',sigs:'sigs.html',events:'events.html',ach:'achievements.html',core:'core.html',alumni:'alumni.html',faculty:'faculty.html',contact:'contact.html'};
+const NM={home:'Home',sigs:'SIGs',events:'Events',ach:'Awards',core:'Core team',alumni:'Alumni',faculty:'Faculty',contact:'Contact'};
+const IC={chip:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',code:'<path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/>',layers:'<path d="M12 3 2 8l10 5 10-5zM2 13l10 5 10-5"/>',trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 21h8M10 17h4"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',cap:'<path d="M2 9l10-5 10 5-10 5zM6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5M22 9v6"/>',spark:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/>'};
+const ARW='<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const LI='M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.82-2 3.75-2 4 0 4.75 2.6 4.75 6V21h-4v-5c0-1.2 0-2.75-1.7-2.75s-1.9 1.3-1.9 2.65V21h-4z',GS='M12 3 1 9l11 6 9-4.9V17h2V9zM5 13.2v4L12 21l7-3.8v-4L12 17z';
+/* ---------- field definitions: [key,label,type] (t=text a=textarea g=tags i=icon p=photo) ---------- */
+const K={
+hero:{f:[['h1','Page heading'],['p','Sub-heading','a']]},
+hh:{f:[['l1','Headline, line 1'],['l2','Headline, line 2'],['sub','Sub-heading','a']]},
+cfg:{f:[['email','Main contact email'],['address','Address','a'],['linkedin','LinkedIn link'],['instagram','Instagram link'],['github','GitHub link'],['facebook','Facebook link'],['footerQuote','Footer quote','a']]},
+fq:{f:[['q','Question'],['a','Answer','a']],w:'Add question',n:()=>({q:'New question',a:''})},
+st:{f:[['l','Label (e.g. Events hosted)'],['n','Number'],['s','After the number (e.g. +)']],w:'Add number',n:()=>({l:'New stat',n:'0',s:'+'})},
+hl:{f:[['t','Title'],['y','Date / year'],['s','Short line','a'],['href','Links to']],w:'Add highlight',n:()=>({t:'New highlight',y:'2026',s:'',href:'events.html'})},
+sig:{f:[['name','SIG / course name'],['desc','Description','a'],['tags','Topics (comma separated)','g'],['btn','Join button text'],['href','Button links to'],['ic','Icon','i']],w:'Add SIG',n:()=>({ic:IC.chip,name:'New SIG',desc:'',tags:[],btn:'Join this SIG',href:'contact.html'})},
+ev:{f:[['name','Event name'],['cat','Label above name (e.g. National hackathon)'],['date','Date'],['fmt','Format'],['who','Who it is for'],['desc','Description','a'],['tags','Topics (comma separated)','g'],['ic','Icon','i']],w:'Add event',top:1,n:()=>({ic:IC.cal,name:'New event',cat:'',date:'',fmt:'',who:'',desc:'',tags:[]})},
+aw:{f:[['t','Award / achievement'],['s','Team or SIG'],['ic','Icon','i']],w:'Add award',n:()=>({ic:IC.trophy,t:'New award',s:''})},
+yr:{f:[['year','Year']],s:['items','aw','Awards in this year'],w:'Add year',top:1,n:l=>({year:String((parseInt(l[0]?.year)||new Date().getFullYear()-1)+1),items:[]})},
+pe:{f:[['name','Name'],['role','Role'],['img','Photo','p']],w:'Add person',n:()=>({name:'New person',role:'',img:''})},
+cg:{f:[['t','Group name (e.g. Officers)']],s:['items','pe','People in this group'],w:'Add group',n:()=>({t:'New group',items:[]})},
+al:{f:[['t','Batch (e.g. 2026–27)']],s:['items','pe','Alumni in this batch'],w:'Add new year',top:1,n:l=>{const m=(l[0]?.t||'').match(/(\d{4})\D+(\d{2})/);return{t:m?`${+m[1]+1}–${String((+m[2]+1)%100).padStart(2,'0')}`:'New batch',items:[]}}},
+lk:{f:[['l','Button label (e.g. LinkedIn)'],['u','Link']],w:'Add link',n:()=>({l:'LinkedIn',u:''})},
+fa:{f:[['name','Name'],['role','Role'],['img','Photo','p']],s:['links','lk','Links (LinkedIn, Scholar, ...)'],w:'Add faculty',n:()=>({name:'New faculty',role:'',img:'',links:[{l:'LinkedIn',u:''},{l:'Google Scholar',u:''}]})},
+ml:{f:[['l','Label (e.g. Sponsorship)'],['a','Email address']],w:'Add email',n:()=>({l:'',a:''})}
+};
+/* ---------- html builders (match the live site's markup) ---------- */
+const icH=p=>`<span class="ib"><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg></span>`,icOf=e=>e.querySelector('.ib svg')?.innerHTML||IC.spark;
+const tagsH=a=>a.length?`<div class="tags">${a.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:'',tagsOf=e=>[...e.querySelectorAll('.tag')].map(t=>t.textContent.trim());
+const chip=l=>{const p=/linkedin/i.test(l.l)?LI:/scholar/i.test(l.l)?GS:'',u=l.u?`href="${esc(l.u)}" target="_blank" rel="noopener"`:'href="#" data-todo';return`<a class="chip" ${u}>${p?`<svg viewBox="0 0 24 24" fill="currentColor"><path d="${p}"/></svg>`:''}${esc(l.l)}</a>`};
+const pH=a=>`<article class="pc sp"><div class="ph">${a.img?`<img src="${esc(a.img)}" alt="${esc(a.name)}" loading="lazy">`:''}</div><div class="in"><div class="rl">${esc(a.role)}</div><h3>${esc(a.name)}</h3>${a.links?`<div class="links2">${a.links.map(chip).join('')}</div>`:''}</div></article>`;
+const pOf=a=>({name:txt(a,'h3'),role:txt(a,'.rl'),img:a.querySelector('img')?.getAttribute('src')||''});
+const mv=(c,lab)=>{const s=[...c.querySelectorAll('.meta span')].find(s=>s.querySelector('em')?.textContent.trim()===lab);return s?s.textContent.replace(s.querySelector('em').textContent,'').trim():''};
+const sec=d=>d.querySelector('main section.sec'),grp=(d,hs,hk,fn)=>{const g=[];[...sec(d).children].forEach(e=>{if(e.matches(hs))g.push({[hk]:e.textContent.trim(),items:[]});else if(e.matches('.pgrid,.grid')&&g.length)g[g.length-1].items=[...e.children].map(fn)});return g};
+/* ---------- parse the live pages -> data, and data -> pages ---------- */
+const P={
+home:d=>({l1:txt(d,'.hh span:nth-child(1) i'),l2:txt(d,'.hh span:nth-child(2) i'),sub:txt(d,'.sub'),stats:[...d.querySelectorAll('.statbar>div')].map(e=>({n:e.querySelector('.stat').dataset.n,s:e.querySelector('.stat').dataset.s||'',l:txt(e,'small')})),hl:[...d.querySelectorAll('.strip .sc')].map(e=>({y:txt(e,'.y'),t:txt(e,'h3'),s:txt(e,'small'),href:e.getAttribute('href')}))}),
+sigs:d=>({items:[...d.querySelectorAll('.g3c>.glass')].map(e=>({ic:icOf(e),name:txt(e,'h2'),desc:txt(e,'p'),tags:tagsOf(e),btn:txt(e,'.btn'),href:e.querySelector('.btn')?.getAttribute('href')||'contact.html'}))}),
+events:d=>{const c=[...d.querySelectorAll('.stick .card')];return{h1:txt(c[0],'h1'),p:txt(c[0],'p'),items:c.slice(1).map(e=>({ic:icOf(e),name:txt(e,'h2'),cat:txt(e,'.k'),date:mv(e,'Date'),fmt:mv(e,'Format'),who:mv(e,'For'),desc:txt(e,'p'),tags:tagsOf(e)}))}},
+ach:d=>({groups:grp(d,'.year','year',c=>({ic:icOf(c),t:txt(c,'h3'),s:txt(c,'small')}))}),
+core:d=>({groups:grp(d,'.gh','t',pOf)}),
+alumni:d=>({groups:[...d.querySelectorAll('.tabs button')].map(b=>({t:b.textContent.trim(),items:[...d.querySelectorAll('#'+b.dataset.t+' .pc')].map(pOf)}))}),
+faculty:d=>({items:[...d.querySelectorAll('.pgrid .pc')].map(e=>({...pOf(e),links:[...e.querySelectorAll('.chip')].map(c=>({l:c.textContent.trim(),u:c.getAttribute('href')==='#'?'':c.getAttribute('href')}))}))}),
+contact:d=>({mails:[...d.querySelectorAll('.mails p')].map(p=>({l:txt(p,'small').replace(/:$/,''),a:txt(p,'a')}))})
+};
+const base=d=>({faq:[...d.querySelectorAll('.faq details')].map(e=>({q:txt(e,'summary'),a:txt(e,'p')})),h1:txt(d,'.phero h1'),p:txt(d,'.phero p')});
+const A={
+home:(d,x)=>{d.querySelector('.hh span:nth-child(1) i').textContent=x.l1;d.querySelector('.hh span:nth-child(2) i').textContent=x.l2;d.querySelector('.sub').textContent=x.sub;
+d.querySelector('.statbar').innerHTML=x.stats.map(s=>`<div><div class="stat" data-n="${esc(s.n)}" data-s="${esc(s.s)}">${esc(s.n+s.s)}</div><small>${esc(s.l)}</small></div>`).join('');
+d.querySelector('.strip').innerHTML=x.hl.map(h=>`<a class="sc" href="${esc(h.href)}"><div class="y">${esc(h.y)}</div><h3>${esc(h.t)}</h3><small>${esc(h.s)}</small></a>`).join('')},
+sigs:(d,x)=>d.querySelector('.g3c').innerHTML=x.items.map(s=>`<div class="glass sp c">${icH(s.ic)}<h2>${esc(s.name)}</h2><p>${esc(s.desc)}</p>${tagsH(s.tags)}<div class="row"><a class="btn p" href="${esc(s.href)}">${esc(s.btn)}${ARW}</a></div></div>`).join(''),
+events:(d,x)=>{const c=d.querySelector('.stick .card');c.querySelector('h1').textContent=x.h1;c.querySelector('p').textContent=x.p;
+d.querySelector('.stick').innerHTML=c.outerHTML+x.items.map(e=>`<article class="card glass sp">${icH(e.ic)}<div class="k">${esc(e.cat)}</div><h2>${esc(e.name)}</h2><div class="meta">${[['Date',e.date],['Format',e.fmt],['For',e.who]].filter(v=>v[1]).map(v=>`<span><em>${v[0]}</em>${esc(v[1])}</span>`).join('')}</div><p>${esc(e.desc)}</p>${tagsH(e.tags)}</article>`).join('')},
+ach:(d,x)=>sec(d).innerHTML=x.groups.map(g=>`<div class="year">${esc(g.year)}</div><div class="grid g3c">${g.items.map(a=>`<div class="glass sp c">${icH(a.ic)}<h3>${esc(a.t)}</h3><small>${esc(a.s)}</small></div>`).join('')}</div>`).join(''),
+core:(d,x)=>sec(d).innerHTML=x.groups.map(g=>`<h2 class="gh">${esc(g.t)}</h2><div class="pgrid">${g.items.map(pH).join('')}</div>`).join(''),
+alumni:(d,x)=>d.querySelector('.tabs').parentElement.innerHTML=`<div class="tabs">${x.groups.map((g,i)=>`<button class="${i?'':'on'}" data-t="c${i}">${esc(g.t)}</button>`).join('')}</div>`+x.groups.map((g,i)=>`<div class="pane${i?'':' on'}" id="c${i}"><div class="pgrid">${g.items.map(pH).join('')}</div></div>`).join(''),
+faculty:(d,x)=>d.querySelector('.pgrid').innerHTML=x.items.map(pH).join(''),
+contact:(d,x)=>{const h=`<div class="mails">${x.mails.filter(m=>m.a).map(m=>`<p style="margin:6px auto"><small style="display:inline">${esc(m.l)}:</small> <a href="mailto:${esc(m.a)}" style="font-weight:600">${esc(m.a)}</a></p>`).join('')}</div>`,o=d.querySelector('.mails');o?o.outerHTML=h:d.querySelector('a[data-email]').closest('p').insertAdjacentHTML('afterend',h)}
+};
+const com=(d,x)=>{const h=d.querySelector('.phero h1');if(h){h.textContent=x.h1;d.querySelector('.phero p').textContent=x.p}d.querySelector('.faq .glass>div').innerHTML=x.faq.map(f=>`<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')};
+/* ---------- config.js ---------- */
+const CK=K.cfg.f.map(f=>f[0]),cget=(t,k)=>{const m=t.match(new RegExp('\\b'+k+":\\s*'((?:[^'\\\\]|\\\\.)*)'"));return m?m[1].replace(/\\(.)/g,'$1'):''};
+const cset=(t,c)=>CK.reduce((s,k)=>s.replace(new RegExp('(\\b'+k+":\\s*)'(?:[^'\\\\]|\\\\.)*'"),(m,a)=>a+"'"+c[k].replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"'"),t);
+/* ---------- state ---------- */
+let D={},O={},DOC={},IMG={},H=[],CFG='';const OP=new Set();
+const get=p=>p.split('.').reduce((o,k)=>o[k],D),set=(p,v)=>{const a=p.split('.'),k=a.pop();a.reduce((o,x)=>o[x],D)[k]=v};
+const changed=()=>Object.keys(D).filter(k=>JSON.stringify(D[k])!==JSON.stringify(O[k]));
+let sv;const save=()=>{clearTimeout(sv);sv=setTimeout(()=>{try{localStorage.setItem('acm-draft',JSON.stringify({D,IMG}))}catch(e){}},500)};
+const snap=()=>{H.push(JSON.stringify(D));if(H.length>40)H.shift()};
+let tt;const toast=(m,u)=>{const t=$('#ts');t.innerHTML=esc(m)+(u?' <button data-a="undo">Undo</button>':'');t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),5000)};
+/* ---------- ui ---------- */
+const thumb=x=>x.img!==undefined?(x.img?`<img class="th" src="${esc(IMG[x.img]||x.img)}" alt="">`:`<span class="th">${esc((x.name||'?')[0])}</span>`):x.ic?`<span class="th"><svg viewBox="0 0 24 24">${x.ic}</svg></span>`:'';
+const fld=(p,x,[k,l,t])=>{const v=x[k],q=`${p}.${k}`;
+if(t==='i')return`<div class="wide"><b style="font-size:.9rem">${l}</b><div class="ics">${Object.keys(IC).map(n=>`<button data-a="icon" data-p="${p}" data-v="${n}" title="${n}" class="${IC[n]===v?'on':''}"><svg viewBox="0 0 24 24">${IC[n]}</svg></button>`).join('')}</div></div>`;
+if(t==='p')return`<div class="wide"><b style="font-size:.9rem">${l}</b><div class="pf"><div class="pv">${v?`<img src="${esc(IMG[v]||v)}" alt="">`:'No photo'}</div><button class="btn" data-a="photo" data-p="${p}">${v?'Change photo':'Add photo'}</button>${v?`<button class="btn" data-a="rmph" data-p="${p}">Remove photo</button>`:''}</div></div>`;
+return`<label class="${t?'wide':''}">${l}${t==='a'?`<textarea rows="3" data-p="${q}">${esc(v)}</textarea>`:`<input data-p="${q}" ${t==='g'?'data-g=1':''} value="${esc(t==='g'?(v||[]).join(', '):v)}">`}</label>`};
+const fl=(p,x,k)=>`<div class="fl">${K[k].f.map(f=>fld(p,x,f)).join('')}</div>`;
+const item=(p,x,k)=>{const d=K[k],t=x[d.f[0][0]]||'Untitled';return`<details class="it" data-p="${p}" ${OP.has(p)?'open':''}><summary>${thumb(x)}<b>${esc(t)}</b><span class="ac"><button data-a="up" data-p="${p}" title="Move up">↑</button><button data-a="dn" data-p="${p}" title="Move down">↓</button><button class="x" data-a="del" data-p="${p}" title="Delete">✕</button></span></summary><div class="fl">${d.f.map(f=>fld(p,x,f)).join('')}</div>${d.s?`<div class="sub"><h4>${d.s[2]}</h4>${list(p+'.'+d.s[0],x[d.s[0]],d.s[1])}</div>`:''}</details>`};
+const list=(p,a,k)=>a.map((x,i)=>item(`${p}.${i}`,x,k)).join('')+`<button class="btn add" data-a="add" data-p="${p}" data-k="${k}">＋ ${K[k].w}</button>`;
+const blk=(t,h,b)=>`<div class="blk"><h3>${t}</h3><small>${h}</small>${b}</div>`;
+const R={
+home:x=>blk('Hero','Big headline on the home page',fl('home',x,'hh'))+blk('Numbers','The count-up stats bar',list('home.stats',x.stats,'st'))+blk('Highlights','Cards in the “Moments that mattered” strip',list('home.hl',x.hl,'hl')),
+sigs:x=>blk('Page intro','',fl('sigs',x,'hero'))+blk('SIG cards','Add, edit, reorder or delete any SIG',list('sigs.items',x.items,'sig')),
+events:x=>blk('Page intro','First card on the events page',fl('events',x,'hero'))+blk('Events','Cards appear in this order',list('events.items',x.items,'ev')),
+ach:x=>blk('Awards by year','Add a new year, then awards inside it',list('ach.groups',x.groups,'yr')),
+core:x=>blk('Page intro','',fl('core',x,'hero'))+blk('Core team groups','Groups, people, photos and roles',list('core.groups',x.groups,'cg')),
+alumni:x=>blk('Page intro','',fl('alumni',x,'hero'))+blk('Alumni batches','Press “Add new year” each year for a new batch tab',list('alumni.groups',x.groups,'al')),
+faculty:x=>blk('Page intro','',fl('faculty',x,'hero'))+blk('Faculty','Photos, roles and profile links',list('faculty.items',x.items,'fa')),
+contact:x=>blk('Page intro','',fl('contact',x,'hero'))+blk('Extra email addresses','Shown on the contact page',list('contact.mails',x.mails,'ml'))+blk('Main email, address and social links','Used across the whole site (footer, contact form)',fl('cfg',D.cfg,'cfg'))
+};
+function draw(){Object.keys(PG).forEach(k=>{const el=$('#p-'+k);if(el)el.innerHTML=`<div class="glass"><div class="row" style="margin:0;justify-content:space-between;align-items:center"><div><div class="k">${NM[k]} page</div><small>Open sections to edit them.</small></div><a class="btn" href="${PG[k]}" target="_blank">View live page ↗</a></div>${R[k](D[k])}${blk('FAQs','Questions at the bottom of this page',list(k+'.faq',D[k].faq,'fq'))}</div>`});stat()}
+const stat=()=>{const n=changed().length;$('#st').textContent=n?`● ${n} section${n>1?'s':''} changed`:'No changes yet'};
+const fin=()=>{save();draw()};
+/* ---------- events ---------- */
+document.addEventListener('input',e=>{const t=e.target,p=t.dataset?.p;if(!p||!t.matches('input,textarea'))return;set(p,t.dataset.g?t.value.split(',').map(s=>s.trim()).filter(Boolean):t.value);const b=t.closest('details')?.querySelector(':scope>summary b'),first=t.closest('.fl')?.querySelector('[data-p]')===t;if(b&&first)b.textContent=t.value||'Untitled';save();stat()});
+document.addEventListener('toggle',e=>{const p=e.target.dataset?.p;if(p)e.target.open?OP.add(p):OP.delete(p)},true);
+const crop=(f,cb)=>{const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(i.width,i.height),c=document.createElement('canvas');c.width=c.height=720;c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)*.22,s,s,0,0,720,720);cb(c.toDataURL('image/jpeg',.86))};i.src=r.result};r.readAsDataURL(f)};
+const undo=()=>{if(!H.length)return toast('Nothing to undo');D=JSON.parse(H.pop());fin();toast('Undone')};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;e.preventDefault();const a=b.dataset.a,p=b.dataset.p;
+if(a==='zip')return zip();if(a==='undo')return undo();
+if(a==='reset'){if(confirm('Discard all unsaved changes and reload the site content?')){localStorage.removeItem('acm-draft');location.reload()}return}
+if(a==='photo'){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>i.files[0]&&crop(i.files[0],u=>{snap();const n=`assets/${p.startsWith('faculty')?'faculty':'people'}/new-${Date.now().toString(36)}.jpg`;IMG[n]=u;set(p+'.img',n);fin();toast('Photo added')});i.click();return}
+snap();const pp=p.replace(/\.\d+$/,''),i=+(p.match(/(\d+)$/)||[])[1];
+if(a==='add'){const k=b.dataset.k,l=get(p),n=K[k].n(l);OP.clear();if(K[k].top){l.unshift(n);OP.add(p+'.0')}else{l.push(n);OP.add(p+'.'+(l.length-1))}}
+else if(a==='icon')set(p+'.ic',IC[b.dataset.v]);
+else if(a==='rmph')set(p+'.img','');
+else{const l=get(pp);OP.clear();
+if(a==='del'){const x=l.splice(i,1)[0];fin();return toast('Deleted “'+(x.name||x.t||x.year||x.q||x.l||'item')+'”',1)}
+const j=a==='up'?i-1:i+1;if(j<0||j>=l.length){H.pop();return}[l[i],l[j]]=[l[j],l[i]];OP.add(`${pp}.${j}`)}
+fin()});
+/* ---------- download update ---------- */
+async function zip(){const ch=changed();if(!ch.length)return toast('Make a change first');const z=new JSZip();
+ch.forEach(k=>{if(k==='cfg')return z.file('js/config.js',cset(CFG,D.cfg));const d=DOC[k];A[k](d,D[k]);com(d,D[k]);z.file(PG[k],'<!DOCTYPE html>\n'+d.documentElement.outerHTML)});
+Object.keys(IMG).forEach(n=>JSON.stringify(D).includes(n)&&z.file(n,IMG[n].split(',')[1],{base64:true}));
+const u=URL.createObjectURL(await z.generateAsync({type:'blob'})),a=document.createElement('a');a.href=u;a.download='acm-site-update.zip';a.click();toast('Downloaded! Extract it into your site folder, replace the files, and upload.')}
+/* ---------- boot ---------- */
+async function boot(files){const rd=async n=>files?files[n.split('/').pop()]:fetch(n+'?t='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.text()});
+try{for(const k in PG){DOC[k]=new DOMParser().parseFromString(await rd(PG[k]),'text/html');O[k]={...base(DOC[k]),...P[k](DOC[k])}}
+CFG=await rd('js/config.js');O.cfg=Object.fromEntries(CK.map(k=>[k,cget(CFG,k)]))}
+catch(e){$('#ps').innerHTML=`<div class="glass c"><h2>Can’t read the site files</h2><p>Open this page from your website (http://…), not by double-clicking it. Or pick all your site’s .html files and <b>config.js</b> here:</p><input type="file" id="fp" multiple accept=".html,.js"></div>`;$('#fp').onchange=async ev=>{const f={};for(const x of ev.target.files)f[x.name]=await x.text();boot(f)};return}
+D=cl(O);try{const dr=JSON.parse(localStorage.getItem('acm-draft')||'null');if(dr&&JSON.stringify(dr.D)!==JSON.stringify(O)){D=dr.D;IMG=dr.IMG||{};toast('Restored your unsaved draft')}}catch(e){}
+$('#tb').innerHTML=Object.keys(PG).map((k,i)=>`<button class="${i?'':'on'}" data-t="p-${k}">${NM[k]}</button>`).join('');
+$('#ps').innerHTML=Object.keys(PG).map((k,i)=>`<div class="pane${i?'':' on'}" id="p-${k}"></div>`).join('');draw()}
+boot();
+})();
+</script>
+</body>
+</html>
