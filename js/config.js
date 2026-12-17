@@ -7,9 +7,9 @@ const ACM = {
   badge: 'assets/cursor.png',       // round badge cursor on the first screen of Home
   email: 'acmchapter@am.amrita.edu',   // contact form sends here (change later)
   address: 'Amrita Vishwa Vidyapeetham, Amritapuri, Kerala',
-  linkedin: '',
-  instagram: '',
-  github: '',
+  linkedin: 'https://www.linkedin.com/company/acm-amrita/',
+  instagram: 'https://www.instagram.com/acm.amrita/',
+  github: 'https://github.com/ACM-Amrita-Amritapuri',
   facebook: '',
   // banner under the home hero: change the text and link whenever you have news
   next: { label: 'Featured program', text: 'Bridge Course: foundations for first-year students', href: 'events.html', cta: 'Learn more' },
