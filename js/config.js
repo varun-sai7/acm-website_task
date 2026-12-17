@@ -5,7 +5,7 @@ const ACM = {
   lockup: 'assets/lockup.png',      // top bar: ACM + Amrita + Department of Computer Science
   mark: 'assets/acm-blue.png',      // blue ACM Student Chapter logo (intro screen + footer)
   badge: 'assets/cursor.png',       // round badge cursor on the first screen of Home
-  email: 'support.acm@gmail.com',   // contact form sends here (change later)
+  email: 'acmchapter@am.amrita.edu',   // contact form sends here (change later)
   address: 'Amrita Vishwa Vidyapeetham, Amritapuri, Kerala',
   linkedin: '',
   instagram: '',
